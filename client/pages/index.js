@@ -295,7 +295,7 @@ export default function Home() {
               <div className={styles.linkButton}>
                 <Link 
                   target="_blank"
-                  href="https://github.com/meharrkapoorr/shovel">
+                  href="https://github.com/meharrkapoorr/Movel">
                   Github <FaGithubAlt/>
                 </Link>
               </div>
