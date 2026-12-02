@@ -4,6 +4,48 @@ Movel is a local macOS app for goals, tasks, journaling, and deep work. Created 
 
 Contact [mehar.kapoorr@gmail.com](mailto:mehar.kapoorr@gmail.com).
 
+## Install on a Mac
+
+You'll need a Mac running macOS 15 or later and an internet connection for setup. You only need Terminal the first time. After that, open **Movel.app** like any other Mac app.
+
+### 1. Download Movel
+
+1. [Download the Movel ZIP](https://github.com/meharrkapoorr/Movel/archive/refs/heads/main.zip).
+2. Open **Downloads** in Finder. Double-click **Movel-main.zip** if your browser hasn't already unpacked it.
+3. Copy the **Movel-main** folder. In Finder, choose **Go → Home**, then paste the folder there. Keep this folder after installation because Movel.app uses it to run.
+
+### 2. Install the Mac tools Movel needs
+
+1. Press **Command–Space**, type **Terminal**, and press **Return**.
+2. Copy this line into Terminal and press **Return**.
+
+   ```sh
+   xcode-select --install
+   ```
+
+   If a window appears, click **Install** and wait for it to finish. If Terminal says the tools are already installed, go to the next step. [Apple's guide to installing Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools)
+
+3. Open the [official Homebrew installation page](https://brew.sh/). Copy its **Install Homebrew** command into Terminal and press **Return**. Follow the prompts, including any **Next steps** commands it shows at the end. If it asks for your Mac password, Terminal may show nothing while you type. If you already have Homebrew, skip this step.
+4. Paste this line into Terminal and press **Return**. Wait for the normal Terminal prompt to return before continuing.
+
+   ```sh
+   brew install node@22 postgresql@16 redis
+   ```
+
+### 3. Create and open Movel.app
+
+1. Paste this line into Terminal and press **Return**.
+
+   ```sh
+   cd "$HOME/Movel-main" && bash macos/install.sh
+   ```
+
+   When Terminal says **Installed …/Desktop/Movel.app**, you can close Terminal. If it says the folder can't be found, go to **Finder → Go → Home** and check that the folder is named **Movel-main**.
+2. Double-click **Movel.app** on your Desktop. On the first launch, Movel downloads the remaining packages and prepares the app. Keep the launcher open and give it a few minutes. Your browser will open at [localhost:3000](http://localhost:3000) when it's ready.
+3. Click **Rooms**, then **No account? Make one here.** to create a local account and save your work. You can also try **Guest mode**, which saves to the browser you're using. For everyday use, double-click **Movel.app** to start and press **Command–Q** in the launcher when you're done.
+
+If a step fails, stop there and email the last few lines from Terminal or the launcher's **Show Logs** folder to [mehar.kapoorr@gmail.com](mailto:mehar.kapoorr@gmail.com).
+
 ## Features
 
 - Create goals and features that automatically track dates for you.
@@ -25,19 +67,6 @@ Contact [mehar.kapoorr@gmail.com](mailto:mehar.kapoorr@gmail.com).
 
 ... and 24 other themes!
 
-## Open Movel on Mac
-
-Double-click **Movel.app** on the Desktop. The launcher opens [Movel in your browser](http://localhost:3000) when the frontend and API are ready. Quit Movel with **⌘Q** or close its launcher window to stop the services it started. Closing the browser tab alone leaves the launcher running.
-
-The launcher uses Node 22, PostgreSQL 16, and Redis from Homebrew. On this Mac they're already installed. On a new Mac, install [Homebrew](https://brew.sh/) and the Xcode command-line tools, then run these commands once from the checkout:
-
-```sh
-brew install node@22 postgresql@16 redis
-./macos/install.sh
-```
-
-First launch installs the locked JavaScript dependencies and builds the client, so it needs an internet connection and may take a few minutes. Later launches reuse that build until the client changes. The launcher creates missing local configuration using the current Mac account. It reads your existing credentials if the files already exist. If this is a fresh PostgreSQL installation and Homebrew has not initialized the cluster, follow the initialization instructions in `brew info postgresql@16`.
-
 ### Data and backups
 
 - Account data stays in the PostgreSQL database named `shovel`. The database's original name, session cookie name, and browser storage keys preserve existing local data.
@@ -46,11 +75,11 @@ First launch installs the locked JavaScript dependencies and builds the client, 
 - For guest work and browser preferences, use **Browser data backup** at the bottom of the homepage. Export a JSON file, then use **Import browser data** in the target browser. These settings and Redis data such as sessions and newsletter preferences are separate from database backups.
 - When the launcher starts Redis itself, it keeps its data in `~/Library/Application Support/Movel/redis`. If PostgreSQL or Redis is already running, Movel reuses it and leaves it running on quit. Back up a separately managed Redis instance through its owner.
 
-### Update or troubleshoot
+### Update or troubleshoot after installation
 
 Quit Movel before updating the checkout. Keep its `.git` directory, local configuration, and storage in place. Open the launcher again to pick up the updated code. If you move the checkout or change the native launcher, rerun `./macos/install.sh`.
 
-Use **Show Logs** in the launcher to open `~/Library/Application Support/Movel/logs`. Start with `launcher.log` for installation and startup failures, then check `api.log` or `web.log`. Ports 3000 and 5001 must be available. Use the same Node 22 runtime from Homebrew if you run the API or Next.js directly for development.
+Use **Show Logs** in the launcher to open `~/Library/Application Support/Movel/logs`. Start with `launcher.log` for installation and startup failures, then check `api.log` or `web.log`. Ports 3000 and 5001 must be available. If the logs say PostgreSQL is not initialized, run `brew info postgresql@16` in Terminal and follow its setup instructions. Use the same Node 22 runtime from Homebrew if you run the API or Next.js directly for development.
 
 Local accounts, room work, and goal archiving require no payment. Google sign-in requires your own OAuth configuration, including the matching client ID in `NEXT_PUBLIC_MOVEL_GOOGLE_CLIENT_ID` when building the client. Outbound email requires Gmail OAuth credentials. Notebook, flashcards, and quizzes are outside this repository. Retired newsletters and payment code remain available in Git history.
 
