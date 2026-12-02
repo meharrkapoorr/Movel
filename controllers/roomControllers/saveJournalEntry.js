@@ -1,3 +1,4 @@
+const workDateOffset = require("../../repositories/workDate");
 const getUserFromUsername = require("../../repositories/getUserFromUsername");
 
 async function saveJournalEntry(req, res, models, io) {
@@ -21,14 +22,8 @@ async function saveJournalEntry(req, res, models, io) {
         return;
     }
     
-    // Validate date is no more than 1 day ahead or behind the current date
-    const currentDate = new Date();
-    currentDate.setHours(0, 0, 0, 0);
-    const inputDate = new Date(date);
-    const diffTime = Math.abs(currentDate - inputDate);
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
-
-    if(diffDays > 1) {
+    const dateOffset = workDateOffset(date);
+    if (!Number.isFinite(dateOffset) || Math.abs(dateOffset) > 1) {
         res.status(400).json({ 
             success: false, 
             message: 'Invalid date. Date should be no more than 1 day ahead or behind the current date.' });
@@ -78,70 +73,43 @@ async function saveJournalEntry(req, res, models, io) {
             return;
         }
 
-        let journalEntry = await models.Journal.findOne({ where: { 
-            userId: user.id,
-            date,
-            room
-        } });
-        
-        let deleted = false;
-        if (journalEntry) {
-            await models.JournalTag.destroy({ where: { journalEntry: journalEntry.id } });
-            if (entry === '') {
-                await models.Journal.destroy({ where: { 
-                    userId: user.id, 
-                    room: room, 
-                    id: journalEntry.id
-                } });
-                deleted = true;
-            } else {
-                journalEntry.entry = entry;
-                await journalEntry.save();
-            }
-        } else {
-
-            if(entry === '') {
-                return res.status(201).json({ success: true, message: 'Nothing to save.' });
-            }
-
-            journalEntry = await models.Journal.create({
-                userId: user.id,
-                room: room,
-                date: date,
-                entry: entry
+        const journalId = await models.Journal.sequelize.transaction(async transaction => {
+            // Serialize edits by this user so simultaneous saves for the same day cannot create duplicates.
+            await models.User.findByPk(user.id, { transaction, lock: transaction.LOCK.UPDATE });
+            let journalEntry = await models.Journal.findOne({
+                where: { userId: user.id, date, room },
+                transaction
             });
+            if (journalEntry) {
+                await models.JournalTag.destroy({ where: { journalEntry: journalEntry.id }, transaction });
+                if (entry === '') {
+                    await journalEntry.destroy({ transaction });
+                    return journalEntry.id;
+                }
+                await journalEntry.update({ entry }, { transaction });
+            } else {
+                if (entry === '') return null;
+                journalEntry = await models.Journal.create({ userId: user.id, room, date, entry }, { transaction });
+            }
+
+            for (const tag of tags) {
+                const [label] = await models.Tag.findOrCreate({
+                    where: { tag, room, userId: user.id },
+                    transaction
+                });
+                await models.JournalTag.create({ journalEntry: journalEntry.id, tag: label.id }, { transaction });
+            }
+            return journalEntry.id;
+        });
+        if (journalId === null) {
+            return res.status(201).json({ success: true, message: 'Nothing to save.' });
         }
 
-        if(!deleted) {
-            for(let tag of tags) {
-    
-                let tagItem;
-                tagItem = await models.Tag.findOne({ where: { tag: tag, room: room } });
-                if (!tagItem) {
-                    tagItem = await models.Tag.create({
-                        tag: tag,
-                        room: room,
-                        userId: user.id
-                    });
-                }
-    
-                const journalTagItem = await models.JournalTag.create({
-                    journalEntry: journalEntry.id,
-                    tag: tagItem.id
-                });
-    
-                if (!journalTagItem) {
-                    res.status(500).json({ success: false, message: 'Failed to create journal tag' });
-                    return;
-                }
-            }
-        }
-        
         const socketRoom = `room_${room}`;
         io.to(socketRoom).emit('journalEntryUpdate', {
             user: user.id,
             entry,
-            journalId: journalEntry?.id,
+            journalId,
             date,
             tags
         });

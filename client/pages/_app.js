@@ -14,7 +14,7 @@ export default function App({ Component, pageProps }) {
         showBanner: false,
         showCustomThemePicker: false
     });
-    let intervalId;
+    const hosted = process.env.NEXT_PUBLIC_MOVEL_HOSTED === '1';
 
     useEffect(() => {
 
@@ -31,24 +31,19 @@ export default function App({ Component, pageProps }) {
     }, [theme])
 
     useEffect(() => {
-        
+        if (!hosted) return;
         const bannerTimer = localStorage.getItem('bannerTimer');
         if(!bannerTimer) {
-            localStorage.setItem('bannerTimer', new Date().getTime() + (1000 * 60 * 5));
+            localStorage.setItem('bannerTimer', Date.now() + (1000 * 60 * 5));
         }
 
-        if(intervalId) {
-            clearInterval(intervalId);
-        }
-        intervalId = setInterval(() => {
+        const intervalId = setInterval(() => {
         
             const bannerTimer = localStorage.getItem('bannerTimer');
             if(bannerTimer) {
                 const showTime = parseInt(bannerTimer);
                 if (new Date().getTime() > showTime) {
-                    let v = JSON.parse(JSON.stringify(view));
-                    v.showBanner = true;
-                    setView(v);
+                    setView(current => ({ ...current, showBanner: true }));
                     localStorage.setItem('bannerTimer', showTime + (1000 * 60 * 60 * 24 * 7));
                 }
             }
@@ -68,13 +63,10 @@ export default function App({ Component, pageProps }) {
         <UserContext.Provider value={{userInfo, setUserInfo}}>
         <ViewContext.Provider value={{view, setView}}>
             <div className={`theme-parent theme-${theme}`}>
-                <Script
+                {process.env.NEXT_PUBLIC_MOVEL_GOOGLE_CLIENT_ID && <Script
                     src="https://accounts.google.com/gsi/client"
                     strategy="afterInteractive"
-                />
-                <Script defer src="https://umami.ovel.sh/script.js" data-website-id="e4ae69a4-87b0-4bc9-acc6-abd1e533316f"></Script>
-                <Script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1717794133911955"
-                    crossorigin="anonymous"></Script>
+                />}
                 <Component {...pageProps} />
             </div>
         </ViewContext.Provider>

@@ -34,18 +34,17 @@ const NewsletterSignup = ({ onClose }) => {
     return (
         <div className={styles.newsletterOuter}>
                 <h2 className={styles.newsletterTitle}>Stay in the Loop and Unlock Future Perks!</h2>
-                <p className={styles.newsletterIntro}>📧 Connect your email to your Shovel account and enjoy:</p>
+                <p className={styles.newsletterIntro}>📧 Connect your email to your Movel account and enjoy:</p>
 
                 <ul className={styles.benefitsList}>
                     <li>Exclusive updates on new productivity features</li>
-                    <li>Tips and tricks to maximize your Shovel experience</li>
-                    <li>Early access to upcoming premium features</li>
+                    <li>Tips and tricks to maximize your Movel experience</li>
                     <li>Important account notifications</li>
                 </ul>
 
                 <p className={styles.privacyNote}>We respect your inbox and will only send you the good stuff. You can unsubscribe anytime.</p>
 
-                <p className={styles.termsNote}>By adding your email, you agree to receive occasional updates from Shovel. We'll never share your information with third parties.</p>
+                <p className={styles.termsNote}>By adding your email, you agree to receive occasional updates from Movel. We'll never share your information with third parties.</p>
                 <div className={styles.input}>
                     <input 
                         type="email" 

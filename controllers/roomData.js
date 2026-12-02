@@ -1,5 +1,16 @@
 const getDeepWorkWeek = require("../repositories/getDeepWorkWeek");
 
+function labelsById(links, key) {
+    const labels = new Map();
+    for (const link of links) {
+        if (!link.Tag) continue;
+        const id = link[key];
+        if (!labels.has(id)) labels.set(id, []);
+        labels.get(id).push(link.Tag.tag);
+    }
+    return labels;
+}
+
 async function roomData (req, res, models) {
 
     let roomId = req.query.id;
@@ -96,8 +107,10 @@ async function roomData (req, res, models) {
         for (let user of roomUsers) {
 
             let userid = user.get("userId");
-            let userInfo = await models.User.findOne({ where: { id: userid } });
-            delete userInfo.dataValues.password;
+            const userInfo = await models.User.findByPk(userid, {
+                attributes: ['id', 'firstName', 'lastName', 'username', 'color', 'dateCreated', 'tier']
+            });
+            if (!userInfo) continue;
             
             let deepWorkTracker = await getDeepWorkWeek(userid, roomId, inputDate, models.DeepWorkHourTracker);
 
@@ -118,65 +131,46 @@ async function roomData (req, res, models) {
                 delete streakHighScore.dataValues.room;
             }
 
-            let goalsData = {};
-            for (let goal of goals) {
-                const tasks = await models.Task.findAll({ 
-                    where: { goalId: goal.id },
-                    order: [['order', 'ASC']]
+            const tasks = await models.Task.findAll({
+                where: { goalId: goals.map(goal => goal.id) },
+                order: [['order', 'ASC']],
+                raw: true
+            });
+            const [taskTags, journalTags] = await Promise.all([
+                models.TaskTag.findAll({
+                    where: { taskId: tasks.map(task => task.id) },
+                    include: [{ model: models.Tag, as: 'Tag', attributes: ['tag'] }]
+                }),
+                models.JournalTag.findAll({
+                    where: { journalEntry: journal.map(entry => entry.id) },
+                    include: [{ model: models.Tag, as: 'Tag', attributes: ['tag'] }]
+                })
+            ]);
+            const taskLabels = labelsById(taskTags, 'taskId');
+            const journalLabels = labelsById(journalTags, 'journalEntry');
+            const tasksByGoal = new Map();
+            for (const { goalId, id, title, description, dateCreated, dateCompleted, order } of tasks) {
+                if (!tasksByGoal.has(goalId)) tasksByGoal.set(goalId, []);
+                tasksByGoal.get(goalId).push({
+                    id, title, description, dateCreated, dateCompleted, order, tags: taskLabels.get(id) || []
                 });
-                let tasksData = tasks.map(task => ({
-                    id: task.id,
-                    title: task.title,
-                    description: task.description,
-                    dateCreated: task.dateCreated,
-                    dateCompleted: task.dateCompleted,
-                    order: task.order,
-                    tags: [] 
-                }));
-
-                for (let task of tasksData) {
-                    const taskTags = await models.TaskTag.findAll({ 
-                        where: { taskId: task.id },
-                        include: [{
-                            model: models.Tag,
-                            as: 'Tag',
-                            attributes: ['tag']
-                        }] 
-                    });
-                    task.tags = taskTags.map(taskTag => taskTag.Tag.tag);
-                }
-
-                goalsData[goal.id] = {
-                    id: goal.id,
-                    title: goal.title,
-                    description: goal.description,
-                    startDate: goal.startDate,
-                    endDate: goal.endDate,
-                    goalStatus: goal.status,
-                    order: goal.order,
-                    archived: goal.archived, // Added this line
-                    tasks: tasksData
-                };
             }
-
-            let journalData = {};
-            for (let entry of journal) {
-                journalData[entry.id] = {
-                    date: entry.date,
-                    entry: entry.entry,
-                    tags: [] // TODO: Fetch tags for each journal entry
-                };
-                const journalTags = await models.JournalTag.findAll({ 
-                    where: { journalEntry: entry.id },    
-                    include: [{
-                        model: models.Tag,
-                        as: 'Tag',
-                        attributes: ['tag']
-                    }]
-                });
-                journalData[entry.id].tags = journalTags.map(journalTag => journalTag.Tag.tag);
-                
-            }
+            const goalsData = Object.fromEntries(goals.map(goal => [goal.id, {
+                id: goal.id,
+                title: goal.title,
+                description: goal.description,
+                startDate: goal.startDate,
+                endDate: goal.endDate,
+                goalStatus: goal.status,
+                order: goal.order,
+                archived: goal.archived,
+                tasks: tasksByGoal.get(goal.id) || []
+            }]));
+            const journalData = Object.fromEntries(journal.map(entry => [entry.id, {
+                date: entry.date,
+                entry: entry.entry,
+                tags: journalLabels.get(entry.id) || []
+            }]));
 
             data.users[userid] = {
                 userInfo: userInfo,

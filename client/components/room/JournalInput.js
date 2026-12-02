@@ -35,7 +35,7 @@ function JournalInput({entries,currentYear,currentMonth,collapsed}) {
             let newData = JSON.parse(JSON.stringify(roomData));
             let today = getToday();
 
-            let journalIDs = Object.keys(newData.users[1].journal).map((k) => parseInt(k)).sort();
+            let journalIDs = Object.keys(newData.users[1].journal).map(Number).sort((a, b) => a - b);
             let existingID;
             for(let i = journalIDs.length - 1; i >= 0; i--) {
                 if(newData.users[1].journal[journalIDs[i]].date === today) {
@@ -128,7 +128,8 @@ function JournalInput({entries,currentYear,currentMonth,collapsed}) {
         
         if(!currentYear || !currentMonth) return;
         if(!entries[currentYear] || !entries[currentYear][currentMonth]) return;
-        let entry = entries[currentYear][currentMonth][0];
+        const entry = entries[currentYear][currentMonth].find(item => item.date === getToday());
+        if (!entry) return;
         setEntryValue(entry.entry);
         setTagValue(entry.tags.join(", "));
 

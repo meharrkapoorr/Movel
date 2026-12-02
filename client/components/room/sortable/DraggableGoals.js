@@ -19,7 +19,7 @@ import SortableGoal from './SortableGoal';
 import RoomContext from '../../../contexts/RoomContext';
 import UserContext from '../../../contexts/UserContext';
 
-function DraggableGoals({activeTab, goals, onArchiveAttempt}) {
+function DraggableGoals({activeTab, goals}) {
 
   let { roomData, setRoomData } = useContext(RoomContext);
   let { userInfo } = useContext(UserContext);
@@ -43,7 +43,7 @@ function DraggableGoals({activeTab, goals, onArchiveAttempt}) {
   async function handleDragEnd(event) {
     const {active, over} = event;
     
-    if (active.id !== over.id) {
+    if (over && active.id !== over.id) {
 
       const oldIndex = getGoalIndex(goals, active.id);
       const newIndex = getGoalIndex(goals, over.id);
@@ -89,7 +89,7 @@ function DraggableGoals({activeTab, goals, onArchiveAttempt}) {
       >
         {
             goals.map((goal) =>
-              <SortableGoal key={goal.id} id={goal.id} activeTab={activeTab} goalItem={goal} onArchiveAttempt={onArchiveAttempt}/>
+              <SortableGoal key={goal.id} id={goal.id} activeTab={activeTab} goalItem={goal}/>
             )
         }
       </SortableContext>

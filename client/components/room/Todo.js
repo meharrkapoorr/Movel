@@ -11,9 +11,6 @@ import DraggableGoals from './sortable/DraggableGoals';
 import { FaTrashAlt, FaArchive, FaBoxOpen } from 'react-icons/fa';
 import { TbLayoutSidebarRightCollapseFilled } from "react-icons/tb";
 import { TbLayoutSidebarLeftCollapseFilled } from "react-icons/tb";
-import Popup from '../Popup';
-import Link from 'next/link';
-import { GiDiamonds } from "react-icons/gi";
 
 function Todo({todoCollapsed, journalCollapsed, onCollapsed, isGuest}) {
 
@@ -24,7 +21,6 @@ function Todo({todoCollapsed, journalCollapsed, onCollapsed, isGuest}) {
     let [goalInput, setGoalInput] = useState("");
     let [showArchived, setShowArchived] = useState(false); // Added state variable
     const [hasArchivedGoals, setHasArchivedGoals] = useState(false);
-    const [showPremiumPopup, setShowPremiumPopup] = useState(false);
 
     const getGoals = () => {
 
@@ -65,7 +61,7 @@ function Todo({todoCollapsed, journalCollapsed, onCollapsed, isGuest}) {
         if(roomData.guest) {
 
             let newData = JSON.parse(JSON.stringify(roomData));
-            let goalIDs = Object.keys(newData.users[1].goals).map((k) => parseInt(k)).sort();
+            let goalIDs = Object.keys(newData.users[1].goals).map(Number).sort((a, b) => a - b);
             let newID = goalIDs.length > 0 ? goalIDs[goalIDs.length - 1] + 1 : 1;
             newData.users[1].goals[newID] = {
                 id: newID,
@@ -159,12 +155,6 @@ function Todo({todoCollapsed, journalCollapsed, onCollapsed, isGuest}) {
         return a.order - b.order;
     });
 
-    const handleArchiveAttempt = () => {
-        if (userInfo?.tier !== 2) {
-            setShowPremiumPopup(true);
-        }
-    };
-
     return (
         <div className={`${styles.todoOuter} ${todoCollapsed ? styles.collapsed : ''} ${journalCollapsed ? styles.expanded : ''}`}>
                         
@@ -204,7 +194,6 @@ function Todo({todoCollapsed, journalCollapsed, onCollapsed, isGuest}) {
                     <DraggableGoals 
                         activeTab={activeTab} 
                         goals={goals} 
-                        onArchiveAttempt={handleArchiveAttempt}
                     />
                 }
 
@@ -227,21 +216,7 @@ function Todo({todoCollapsed, journalCollapsed, onCollapsed, isGuest}) {
 
             </div>
 
-            {showPremiumPopup && (
-                <Popup onClose={() => setShowPremiumPopup(false)}>
-                    <div className={styles.premiumPopup}>
-                        <h2>
-                            <GiDiamonds />
-                            Premium Feature
-                            <GiDiamonds />
-                        </h2>
-                        <p>Archiving goals is only available for premium members.</p>
-                        <Link href="/premium" className={styles.upgradeLinkPopup}>
-                            Upgrade to Premium
-                        </Link>
-                    </div>
-                </Popup>
-            )}
+
         </div>
     )
 }

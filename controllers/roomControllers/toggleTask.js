@@ -1,3 +1,4 @@
+const workDateOffset = require("../../repositories/workDate");
 async function toggleTask(req, res, models, io) {
 
     try {
@@ -21,14 +22,8 @@ async function toggleTask(req, res, models, io) {
             return;
         }
         
-        // Validate date is no more than 1 day ahead or behind the current date
-        const currentDate = new Date();
-        currentDate.setHours(0, 0, 0, 0);
-        const inputDate = new Date(date);
-        const diffTime = Math.abs(currentDate - inputDate);
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
-
-        if(diffDays > 1) {
+        const dateOffset = workDateOffset(date);
+        if (!Number.isFinite(dateOffset) || Math.abs(dateOffset) > 1) {
             res.status(400).json({ 
                 success: false, 
                 message: 'Invalid date. Date should be no more than 1 day ahead or behind the current date.' });
@@ -36,6 +31,8 @@ async function toggleTask(req, res, models, io) {
         }
 
         const user = await models.User.findOne({ where: { username: username } });
+
+        if (!user) return res.status(401).json({ success: false, message: "Unauthorized" });
 
         const roomItem = await models.Room.findOne({ where: { id: room } });
         if (!roomItem) {
@@ -47,7 +44,7 @@ async function toggleTask(req, res, models, io) {
             return res.status(403).json({ success: false, message: 'User not in room' });
         }
 
-        const goalItem = await models.Goal.findOne({ where: { id: goal, userId: user.id } });
+        const goalItem = await models.Goal.findOne({ where: { id: goal, userId: user.id, room } });
         if (!goalItem) {
             return res.status(404).json({ success: false, message: 'Goal not found or does not belong to user' });
         }

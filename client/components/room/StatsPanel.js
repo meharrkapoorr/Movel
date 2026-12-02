@@ -25,13 +25,11 @@ import NewsletterSignup from '../NewsletterSignup';
 import Tutorial from './Tutorial';
 import Settings from './Settings';
 import TimerSettings from './TimerSettings';
-import { RiMoneyDollarBoxFill } from "react-icons/ri";
 import { FiChevronUp, FiChevronDown } from "react-icons/fi";
 import { FaRegCircle, FaCircle } from "react-icons/fa";
 import Timer from './Timer';
-import UpdateAnnouncement from '../announcements/UpdateAnnouncement';
 
-const announcementKey = "shovel:seenUpdate020224";
+const notebookUrl = process.env.NEXT_PUBLIC_MOVEL_NOTEBOOK_URL;
 
 function StatsPanel({activeView}) {
 
@@ -42,8 +40,6 @@ function StatsPanel({activeView}) {
     const [showTutorial, setShowTutorial] = useState(false);
     const [showSettings, setShowSettings] = useState(false);
     const [showTimerSettings, setShowTimerSettings] = useState(false);
-
-    const [showAnnouncement, setShowAnnouncement] = useState(false);
 
     const [activeStatsView, setActiveStatsView] = useState(0);
     const numSections = 2;
@@ -76,13 +72,6 @@ function StatsPanel({activeView}) {
             window.removeEventListener('resize', updateHeight);
         };
     }, [roomData]);
-
-    useEffect(() => {
-        const storageSeenAnnouncement = localStorage.getItem(announcementKey);
-        if (!storageSeenAnnouncement || storageSeenAnnouncement === 'false') {
-            setShowAnnouncement(true);
-        }
-    }, []);
 
     const collapsedStyle = () => (
         statsExpanded ? "" : styles.statsPanelCollapsed
@@ -130,10 +119,6 @@ function StatsPanel({activeView}) {
 
     const decrementStatsView = () => {
         setActiveStatsView(prevView => Math.max(prevView - 1, 0));
-    }
-
-    if(showAnnouncement && userInfo) {
-        localStorage.setItem(announcementKey, 'true');
     }
 
     return(
@@ -194,11 +179,6 @@ function StatsPanel({activeView}) {
                                 <PiTimerFill />
                             </div> : null
                         }
-                        <div className={styles.paymentLink}>
-                            <a href="https://ko-fi.com/shovelproductivity" target="_blank">
-                                <RiMoneyDollarBoxFill />
-                            </a>
-                        </div>
                     </div>
                 </div>
                 
@@ -267,19 +247,13 @@ function StatsPanel({activeView}) {
                         </div>
                     </div>
 
-                    <div className={styles.noteBookButton}>
-                        <a href={"https://notes.ovel.sh/room/" + roomData.id}><SlNotebook/> Notebook</a>
-                    </div>
+                    {notebookUrl && <div className={styles.noteBookButton}>
+                        <a href={notebookUrl}><SlNotebook/> Notebook (external)</a>
+                    </div>}
                 </div>
 
             </div>
                 
-            {
-                showAnnouncement ?
-                <Popup onClose={() => setShowAnnouncement(false)}>
-                    <UpdateAnnouncement onClose={() => setShowAnnouncement(false)}/>
-                </Popup> : null
-            }
             {
                 showTutorial ?
                 <Popup onClose={() => setShowTutorial(false)}>

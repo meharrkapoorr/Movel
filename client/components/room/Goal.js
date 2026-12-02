@@ -11,10 +11,8 @@ import RoomContext from "../../contexts/RoomContext";
 import UserContext from "../../contexts/UserContext";
 import DraggableTasks from "./sortable/DraggableTasks";
 import Popup from '../Popup';
-import { GiDiamonds } from "react-icons/gi";
-import Link from 'next/link';
 
-function Goal({activeTab, goalItem, onArchiveAttempt}) {
+function Goal({activeTab, goalItem}) {
 
     /*
     goalsData[goal.id] = {
@@ -95,7 +93,7 @@ function Goal({activeTab, goalItem, onArchiveAttempt}) {
         if(roomData.guest) {
 
             let newData = JSON.parse(JSON.stringify(roomData));
-            let taskIDs = newData.users[1].goals[goalItem.id].tasks.map((t) => t.id).sort();
+            let taskIDs = newData.users[1].goals[goalItem.id].tasks.map(task => task.id).sort((a, b) => a - b);
             let nextID = taskIDs.length > 0 ? taskIDs[taskIDs.length - 1] + 1 : 1;
             let newTask = {
                 id: nextID,
@@ -159,14 +157,6 @@ function Goal({activeTab, goalItem, onArchiveAttempt}) {
         if(roomData.guest) return true;
         return userInfo.id === activeTab;
     }
-
-    const handleArchiveAttempt = () => {
-        if (userInfo?.tier === 2) {
-            archiveGoal();
-        } else {
-            onArchiveAttempt();
-        }
-    };
 
     let {
         id,
@@ -249,9 +239,9 @@ function Goal({activeTab, goalItem, onArchiveAttempt}) {
                     {!archived ? (
                         <div
                             title="Archive Goal"
-                            onClick={handleArchiveAttempt}
+                            onClick={archiveGoal}
                             onTouchEnd={(e) => {
-                                handleArchiveAttempt();
+                                archiveGoal();
                                 e.stopPropagation();
                             }}
                             className={`${styles.archiveGoal} ${showDelete ? styles.showIcon : ''}`}>

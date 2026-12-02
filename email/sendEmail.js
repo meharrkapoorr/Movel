@@ -1,19 +1,19 @@
 const nodemailer = require("nodemailer");
-const { google } = require("googleapis");
-const OAuth2 = google.auth.OAuth2;
+const { OAuth2Client } = require("google-auth-library");
 const fs = require('fs');
 const path = require('path');
 
-const emailCredentials = require("../google_auth.json");
+const emailCredentials = require("../runtime-config").googleAuth;
 const {
     client_id, client_secret, refresh_token
 } = emailCredentials;
 
-const email = "ovelsh.feedback@gmail.com";
+const contactEmail = "mehar.kapoorr@gmail.com";
+const senderEmail = process.env.MOVEL_MAIL_FROM || contactEmail;
 
 const createTransporter = async () => {
 
-    const oauth2Client = new OAuth2(
+    const oauth2Client = new OAuth2Client(
         client_id,
         client_secret,
         "https://developers.google.com/oauthplayground"
@@ -37,7 +37,7 @@ const createTransporter = async () => {
         service: "gmail",
         auth: {
             type: "OAuth2",
-            user: email,
+            user: senderEmail,
             accessToken,
             clientId: client_id,
             clientSecret: client_secret,
@@ -57,6 +57,9 @@ const getTransporter = async () => {
 }
 
 const getEmailContent = (folder) => {
+    if (typeof folder !== 'string' || !/^newsletter-[a-z0-9-]+$/i.test(folder)) {
+        throw new Error('Invalid newsletter template name');
+    }
 
     // Read the email template
     const emailTemplateHTMLPath = path.join(__dirname, folder, 'emailTemplate.html');
@@ -83,8 +86,8 @@ const sendEmail = async (email, subject, html, text) => {
         text: text,
         html: html,
         to: email,
-        from: '"Shovel Productivity Team" <ovelsh.feedback@gmail.com>',
-        replyTo: "ovelsh.feedback@gmail.com"
+        from: { name: 'Movel', address: senderEmail },
+        replyTo: contactEmail
     });
 
 }

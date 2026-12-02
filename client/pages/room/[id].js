@@ -69,10 +69,9 @@ export default function Room () {
         const socketUrl = SocketPath.URL;
         const socketPath = SocketPath.Path;
         const query = {room: `room_${id}`};
-        // const socketUrl = 'https://ovel.sh';
-        // const socketPath = '/socket';
         let newSocket = io(socketUrl, {
             path: socketPath,
+            withCredentials: true,
             query
         });
 
@@ -202,10 +201,12 @@ export default function Room () {
             setRoomData(prevRoomData => {
                 const oldData = JSON.parse(JSON.stringify(prevRoomData));
                 const {user, entry, journalId, date, tags} = data;
+                const journal = oldData.users?.[user]?.journal;
+                if (!journal) return prevRoomData;
                 if(entry === "") {
-                    delete oldData.users[user].journal[journalId];
+                    delete journal[journalId];
                 } else {
-                    oldData.users[user].journal[journalId] = {
+                    journal[journalId] = {
                         date,
                         entry,
                         tags
@@ -351,7 +352,7 @@ export default function Room () {
                 <CustomThemePicker />
                 <div className={styles.roomOuter}>
                     <Head>
-                        <title>{roomData ? `shovel - productivity tool with journal & todo list - ${roomData.name}` : ''}</title>
+                        <title>{roomData ? `Movel - productivity tool with journal & todo list - ${roomData.name}` : ''}</title>
                         <meta name="viewport" content="initial-scale=1.0, width=device-width" />
                     </Head>
                     <UserSession />
@@ -374,7 +375,7 @@ export default function Room () {
                 <NavTabs setActiveView={(activeView) => setActiveView(activeView)}/>
 
                 <div className={styles.mobileNotice}>
-                    Shovel is currently only supported on desktop and laptop devices.
+                    Movel is currently only supported on desktop and laptop devices.
                     <Link href="/">Go Back</Link>
                 </div>
             </RoomSettingsContext.Provider>

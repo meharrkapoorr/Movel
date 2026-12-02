@@ -41,7 +41,7 @@ const Explore = () => {
             <CustomThemePicker />
             <div className={styles.roomOuter}>
                 <Head>
-                    <title>shovel - productivity tool with journal & todo list - guest</title>
+                    <title>Movel - productivity tool with journal & todo list - guest</title>
                     <meta name="viewport" content="initial-scale=1.0, width=device-width" />
                 </Head>
                 <NavBar />
@@ -53,7 +53,7 @@ const Explore = () => {
                         </p>
                         <h2>What are Public Rooms?</h2>
                         <p>
-                        Public rooms are collaborative spaces where Shovel users share their goals, tasks, and progress. Join a room to:
+                        Public rooms are collaborative spaces where Movel users share their goals, tasks, and progress. Join a room to:
                         </p>
                         <ul>
                             <li>Get inspired by others' productivity strategies</li>

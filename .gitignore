@@ -1,7 +1,30 @@
-/node_modules
-psql_login.json
-config.json
-redis_login.json
-google_auth.json
-stripe_key.json
-package-lock.json
+node_modules/
+.next/
+.DS_Store
+
+# Machine-specific configuration and credentials
+/config.json
+/psql_login.json
+/redis_login.json
+/google_auth.json
+/stripe_key.json
+.env
+.env.*
+!.env.example
+
+# Database files, backups and local runtime artifacts
+*.dump
+*.backup
+*.rdb
+*.aof
+*.db
+*.sqlite
+*.sqlite3
+*.sql.gz
+/dump.sql
+/backup.sql
+/backups/
+/pgdata/
+/redis-data/
+*.app/
+*.log

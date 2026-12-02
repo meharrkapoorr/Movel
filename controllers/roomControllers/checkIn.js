@@ -1,3 +1,4 @@
+const workDateOffset = require("../../repositories/workDate");
 const getElapsedDays = require("../../repositories/getElapsedDays");
 const getUserFromUsername = require("../../repositories/getUserFromUsername");
 
@@ -22,14 +23,8 @@ async function checkIn(req, res, models, io) {
         return;
     }
 
-    // Validate date is no more than 1 day ahead or behind the current date
-    const currentDate = new Date();
-    currentDate.setHours(0, 0, 0, 0);
-    const inputDate = new Date(date);
-    const diffTime = Math.abs(currentDate - inputDate);
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
-
-    if(diffDays > 1) {
+    const dateOffset = workDateOffset(date);
+    if (!Number.isFinite(dateOffset) || Math.abs(dateOffset) > 1) {
         res.status(400).json({ 
             success: false, 
             message: 'Invalid date. Date should be no more than 1 day ahead or behind the current date.' });

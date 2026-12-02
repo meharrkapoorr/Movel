@@ -70,7 +70,7 @@ const RoomRequest = sequelize.define('RoomRequest', {
     type: DataTypes.INTEGER,
     primaryKey: true,
     references: {
-      model: 'Room',
+      model: 'room',
       key: 'id',
     },
   },
@@ -79,7 +79,7 @@ const RoomRequest = sequelize.define('RoomRequest', {
     primaryKey: true,
     field: 'user_id',
     references: {
-      model: 'User',
+      model: 'users',
       key: 'id',
     },
   },
@@ -93,7 +93,7 @@ const RoomUser = sequelize.define('RoomUser', {
     type: DataTypes.INTEGER,
     primaryKey: true,
     references: {
-      model: 'Room',
+      model: 'room',
       key: 'id',
     },
   },
@@ -102,7 +102,7 @@ const RoomUser = sequelize.define('RoomUser', {
     field: 'user_id',
     primaryKey: true,
     references: {
-      model: 'User',
+      model: 'users',
       key: 'id',
     },
   },
@@ -118,7 +118,7 @@ const DeepWorkHourTracker = sequelize.define('DeepWorkHourTracker', {
     primaryKey: true,
     field: 'user_id',
     references: {
-      model: 'User',
+      model: 'users',
       key: 'id',
     }
   },
@@ -127,7 +127,7 @@ const DeepWorkHourTracker = sequelize.define('DeepWorkHourTracker', {
     allowNull: false,
     primaryKey: true,
     references: {
-      model: 'Room',
+      model: 'room',
       key: 'id',
     }
   },
@@ -157,7 +157,7 @@ const StreakTracker = sequelize.define('StreakTracker', {
     field: 'user_id',
     primaryKey: true,
     references: {
-      model: 'User',
+      model: 'users',
       key: 'id',
     },
   },
@@ -165,7 +165,7 @@ const StreakTracker = sequelize.define('StreakTracker', {
     type: DataTypes.INTEGER,
     primaryKey: true,
     references: {
-      model: 'Room',
+      model: 'room',
       key: 'id',
     },
   },
@@ -188,7 +188,7 @@ const StreakHighscore = sequelize.define('StreakHighscore', {
     field: 'user_id',
     primaryKey: true,
     references: {
-      model: 'User',
+      model: 'users',
       key: 'id',
     },
   },
@@ -196,7 +196,7 @@ const StreakHighscore = sequelize.define('StreakHighscore', {
     type: DataTypes.INTEGER,
     primaryKey: true,
     references: {
-      model: 'Room',
+      model: 'room',
       key: 'id',
     },
   },
@@ -222,7 +222,7 @@ const Goal = sequelize.define('Goal', {
   room: {
     type: DataTypes.INTEGER,
     references: {
-      model: 'Room',
+      model: 'room',
       key: 'id',
     },
   },
@@ -230,7 +230,7 @@ const Goal = sequelize.define('Goal', {
     type: DataTypes.INTEGER,
     field: 'user_id',
     references: {
-      model: 'User',
+      model: 'users',
       key: 'id',
     },
   },
@@ -273,7 +273,7 @@ const Task = sequelize.define('Task', {
     type: DataTypes.INTEGER,
     field: 'goal_id',
     references: {
-      model: 'Goal',
+      model: 'goals',
       key: 'id',
     },
   },
@@ -281,7 +281,7 @@ const Task = sequelize.define('Task', {
     type: DataTypes.INTEGER,
     field: 'user_id',
     references: {
-      model: 'User',
+      model: 'users',
       key: 'id',
     },
   },
@@ -317,14 +317,14 @@ const Journal = sequelize.define('Journal', {
     type: DataTypes.INTEGER,
     field: 'user_id',
     references: {
-      model: 'User',
+      model: 'users',
       key: 'id',
     },
   },
   room: {
     type: DataTypes.INTEGER,
     references: {
-      model: 'Room',
+      model: 'room',
       key: 'id',
     },
   },
@@ -442,7 +442,7 @@ const Feedback = sequelize.define('Feedback', {
     allowNull: false,
     field: 'user_id',
     references: {
-      model: 'User',
+      model: 'users',
       key: 'id',
     },
     onUpdate: 'NO ACTION',

@@ -1,4 +1,4 @@
-const getTaskAmount = require("../../repositories/getTaskAmount");
+const workDateOffset = require("../../repositories/workDate");
 const getUserFromUsername = require("../../repositories/getUserFromUsername");
 
 async function addTask(req, res, models, io) {
@@ -22,14 +22,8 @@ async function addTask(req, res, models, io) {
         return;
     }
 
-    // Validate date is no more than 1 day ahead or behind the current date
-    const currentDate = new Date();
-    currentDate.setHours(0, 0, 0, 0);
-    const inputDate = new Date(date);
-    const diffTime = Math.abs(currentDate - inputDate);
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
-
-    if(diffDays > 1) {
+    const dateOffset = workDateOffset(date);
+    if (!Number.isFinite(dateOffset) || Math.abs(dateOffset) > 1) {
         res.status(400).json({ 
             success: false, 
             message: 'Invalid date. Date should be no more than 1 day ahead or behind the current date.' });
@@ -59,9 +53,9 @@ async function addTask(req, res, models, io) {
     try {
 
         const user = await getUserFromUsername(models, username);
+        if (!user) return res.status(401).json({ success: false, message: "Unauthorized" });
         const roomExists = await models.Room.findOne({ where: { id: room } });
         const userInRoom = await models.RoomUser.findOne({ where: { userId: user.id, room } });
-        const validateGoal = await models.Goal.findOne({ where: { id: goal, userId: user.id, room } });
 
         if (!roomExists) {
             res.status(404).json({ success: false, message: 'Room not found' });
@@ -71,53 +65,37 @@ async function addTask(req, res, models, io) {
             res.status(403).json({ success: false, message: 'User not in room' });
             return;
         }
-        if (!validateGoal) {
-            res.status(403).json({ success: false, message: 'Goal does not belong to user in this room' });
-            return;
-        }
-
-        const taskAmount = await getTaskAmount(models, goal);
-
-        const newTask = await models.Task.create({
-            goalId: goal,
-            userId: user.id,
-            title: task,
-            description: task,
-            dateCreated: date,
-            order: taskAmount + 1
-        });
-
-        if (!newTask) {
-            res.status(500).json({ success: false, message: 'Failed to create task' });
-            return;
-        }
-
-        for(let tag of tags) {
-
-            
-            let tagItem;
-            tagItem = await models.Tag.findOne({ where: { tag: tag, room: room } });
-            if (!tagItem) {
-                tagItem = await models.Tag.create({
-                    tag: tag,
-                    room: room,
-                    userId: user.id
-                });
-            }
-
-            const taskTagItem = await models.TaskTag.create({
-                taskId: newTask.id,
-                tag: tagItem.id
+        const newTask = await models.Task.sequelize.transaction(async transaction => {
+            await models.User.findByPk(user.id, { transaction, lock: transaction.LOCK.UPDATE });
+            const parent = await models.Goal.findOne({
+                where: { id: goal, userId: user.id, room },
+                transaction,
+                lock: transaction.LOCK.UPDATE
             });
+            if (!parent) return null;
+            const lastOrder = await models.Task.max('order', { where: { goalId: goal }, transaction });
+            const item = await models.Task.create({
+                goalId: goal,
+                userId: user.id,
+                title: task,
+                description: task,
+                dateCreated: date,
+                order: (lastOrder || 0) + 1
+            }, { transaction });
 
-            if (!taskTagItem) {
-                res.status(500).json({ success: false, message: 'Failed to create task tag' });
-                return;
+            for (const tag of tags) {
+                const [label] = await models.Tag.findOrCreate({
+                    where: { tag, room, userId: user.id },
+                    transaction
+                });
+                await models.TaskTag.create({ taskId: item.id, tag: label.id }, { transaction });
             }
-
+            await parent.update({ endDate: null }, { transaction });
+            return item;
+        });
+        if (!newTask) {
+            return res.status(403).json({ success: false, message: 'Goal does not belong to user in this room' });
         }
-
-        await models.Goal.update({ endDate: null }, { where: { id: goal } });
 
         res.status(200).json({ success: true, message: 'Task created successfully' });
 

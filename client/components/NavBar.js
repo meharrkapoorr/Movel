@@ -8,7 +8,7 @@ function NavBar() {
             <div className={styles.navLeft}>
                 <div className={styles.navitem}>
                     <Link href="/">
-                        shovel
+                        Movel
                     </Link>
                 </div>
                 <div className={styles.navitem}>
@@ -16,11 +16,6 @@ function NavBar() {
                 </div>
             </div>
             <div className={styles.navRight}>
-                <div className={styles.navitem}>
-                    <Link href="/premium">
-                        premium
-                    </Link>
-                </div>
                 <div className={styles.navitem}>
                     <Link href="/social">
                         connect

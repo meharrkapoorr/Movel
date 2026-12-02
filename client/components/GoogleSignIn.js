@@ -2,6 +2,7 @@ import GoogleSignInButton from "./GoogleSignInButton";
 import styles from "../styles/googlesignin.module.scss";
 
 function GoogleSignIn() {
+    if (!process.env.NEXT_PUBLIC_MOVEL_GOOGLE_CLIENT_ID) return null;
 
     return(
         <div className={styles.googleSignIn}>

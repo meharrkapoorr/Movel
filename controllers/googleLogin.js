@@ -1,5 +1,5 @@
 const { OAuth2Client } = require('google-auth-library');
-const googleAuth = require("../google_auth.json");
+const googleAuth = require("../runtime-config").googleAuth;
 const getUserFromEmail = require('../repositories/getUserFromEmail');
 const getUserFromUsername = require('../repositories/getUserFromUsername');
 const getIsSubscribed = require("../repositories/getIsSubscribed");
@@ -12,6 +12,9 @@ const generateRandomColor = () => {
 
 const login  = async (req, res, datamodels, redisClient) => {
 
+    if (!googleAuth.client_id || googleAuth.client_id === 'local-placeholder') {
+        return res.status(503).json({ success: false, message: 'Google sign-in is not configured.' });
+    }
     const { token } = req.body;
     if(!token) {
         return res.status(500).send({success:false, message: "Invalid token" });

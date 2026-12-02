@@ -22,8 +22,8 @@ function Banner() {
         <div className={styles.banner}>
             <div className={styles.bannerInner}>
                 <div className={styles.bannerContent}>
-                    Liking shovel? Share it with your friends! Have any comments, questions, or
-                    want to share how you're using shovel? Email me at ovelsh.feedback@gmail.com, I'd
+                    Liking Movel? Share it with your friends! Have any comments, questions, or
+                    want to share how you're using Movel? Email me at mehar.kapoorr@gmail.com, I'd
                     love to hear from you! 
                 </div>
                 <div className={styles.bannerCloseOuter}>

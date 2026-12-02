@@ -107,7 +107,7 @@ function Guest() {
                 <CustomThemePicker />
                 <div className={styles.roomOuter}>
                     <Head>
-                        <title>shovel - productivity tool with journal & todo list - guest</title>
+                        <title>Movel - productivity tool with journal & todo list - guest</title>
                         <meta name="viewport" content="initial-scale=1.0, width=device-width" />
                     </Head>
                     <StatsPanel activeView={activeView}/>
@@ -126,7 +126,7 @@ function Guest() {
                     </Popup> : null
                 }
                 <div className={styles.mobileNotice}>
-                    Shovel is currently only supported on desktop and laptop devices.
+                    Movel is currently only supported on desktop and laptop devices.
                     <Link href="/">Go Back</Link>
                 </div>
             </RoomSettingsContext.Provider>

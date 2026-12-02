@@ -50,7 +50,7 @@ export default function Social() {
         <div className={styles.socialTop}>
             <CustomThemePicker/>
             <Head>
-                <title>shovel - productivity tool with journal & todo list</title>
+                <title>Movel - productivity tool with journal & todo list</title>
                 <meta name="viewport" content="initial-scale=1.0, width=device-width" />
             </Head>
             <NavBar/>

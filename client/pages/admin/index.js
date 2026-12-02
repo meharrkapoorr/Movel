@@ -72,7 +72,7 @@ const Admin = () => {
             <CustomThemePicker />
             <div className={styles.roomOuter}>
                 <Head>
-                    <title>shovel - productivity tool with journal & todo list - guest</title>
+                    <title>Movel - productivity tool with journal & todo list - guest</title>
                     <meta name="viewport" content="initial-scale=1.0, width=device-width" />
                 </Head>
                 <NavBar />

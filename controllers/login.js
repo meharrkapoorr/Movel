@@ -5,11 +5,12 @@ const getIsSubscribed = require("../repositories/getIsSubscribed");
 const login = async (req, res, models, redisClient) => {
 
     let { user, password } = req.body;
-    if (!user || !password || user.trim() === "" || password.trim() === "") {
+    if (typeof user !== "string" || typeof password !== "string" || !user.trim() || !password.trim()) {
         res.send({ success: false, message: "Username/Email or password cannot be empty." });
         return;
     }
 
+    user = user.trim();
     try {
         const foundUser = await models.User.findOne({
             where: {

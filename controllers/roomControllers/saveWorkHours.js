@@ -1,3 +1,4 @@
+const workDateOffset = require("../../repositories/workDate");
 const validateUserInRoom = require("../../repositories/validateUserInRoom");
 
 async function saveWorkHours(req, res, models, io) {
@@ -45,13 +46,9 @@ async function saveWorkHours(req, res, models, io) {
         return;
     }
 
-    const currentDate = new Date();
-    currentDate.setHours(0, 0, 0, 0);
-    const [year, month, day] = date.split('-').map(Number);
-    const inputDate = new Date(Date.UTC(year, month - 1, day));
-    if(inputDate.getTime() - currentDate.getTime() > 1000 * 60 * 60 * 24) {
-        res.status(500).json({ success: false, message: 'Date cannot be in the future'});
-        return;
+    const dateOffset = workDateOffset(date);
+    if (!Number.isFinite(dateOffset) || dateOffset > 0) {
+        return res.status(400).json({ success: false, message: 'Enter a valid date no later than today.' });
     }
 
     wasNotable = wasNotable === true || wasNotable === 'true';

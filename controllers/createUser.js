@@ -6,6 +6,10 @@ const createUser = async (req, res, models) => {
 
     let { firstName, lastName, username, password, color, email } = req.body;
 
+    if (![firstName, lastName, username, password, color, email].every(value => typeof value === 'string')) {
+        return res.status(400).json({ success: false, message: 'All fields are required' });
+    }
+
     firstName = firstName.trim();
     lastName = lastName.trim();
     username = username.trim();
@@ -27,16 +31,19 @@ const createUser = async (req, res, models) => {
 
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     if (!emailRegex.test(email)) {
-        setErrorMessage("Invalid email format");
-        return;
+        return res.status(400).json({ success: false, message: 'Invalid email format' });
     }
 
     firstName = sanitize(firstName);
     lastName = sanitize(lastName);
     username = sanitize(username);
-    password = sanitize(password);
     email = sanitize(email);
-    color = sanitize(color);
+    if (!firstName.trim() || !lastName.trim() || !username.trim()) {
+        return res.status(400).json({ success: false, message: 'Enter a valid name and username' });
+    }
+    if (Buffer.byteLength(password) > 72 || !password.trim()) {
+        return res.status(400).json({ success: false, message: 'Enter a password of 72 bytes or fewer' });
+    }
 
     try {
 

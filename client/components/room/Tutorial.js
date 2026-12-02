@@ -57,19 +57,19 @@ function Tutorial({onClose}) {
                 <div className={styles.tutorialContainerPage}>
 
                     <div className={styles.tutorialTitleImage}>
-                        <Image src="/images/shovel image.png" height={200} width={200} alt="shovel"/>
+                        <Image src="/images/shovel image.png" height={200} width={200} alt="Movel"/>
                     </div>
                     <div className={styles.tutorialTitle}>
-                        <h1>Shovel: Get Started</h1>
+                        <h1>Movel: Get Started</h1>
                         <h2>Quick Start Intro</h2>
-                        <p>Click the arrow <FiArrowRightCircle/> to get started and learn how Shovel works.</p>
+                        <p>Click the arrow <FiArrowRightCircle/> to get started and learn how Movel works.</p>
                     </div>
 
                 </div>
                 <div className={styles.tutorialContainerPage}>
 
                     <div className={`${styles.tutorialItemImage} ${styles.goalsImage}`}>
-                        <Image src="/images/tutorial/goals.png" layout="fill" objectFit="cover" alt="shovel"/>
+                        <Image src="/images/tutorial/goals.png" layout="fill" objectFit="cover" alt="Movel"/>
                     </div>
                     <div className={styles.tutorialItemInfo}>
                         <div className={styles.tutorialItemInfoHeader}>
@@ -86,7 +86,7 @@ function Tutorial({onClose}) {
                 <div className={styles.tutorialContainerPage}>
                     
                     <div className={`${styles.tutorialItemImage} ${styles.tasksImage}`}>
-                        <Image src="/images/tutorial/tasks.png" layout="fill" objectFit="cover" alt="shovel"/>
+                        <Image src="/images/tutorial/tasks.png" layout="fill" objectFit="cover" alt="Movel"/>
                     </div>
                     <div className={styles.tutorialItemInfo}>
                         <div className={styles.tutorialItemInfoHeader}>
@@ -102,7 +102,7 @@ function Tutorial({onClose}) {
                 <div className={styles.tutorialContainerPage}>
 
                     <div className={`${styles.tutorialItemImage} ${styles.journalImage}`}>
-                        <Image src="/images/tutorial/journal.png"  layout="fill" objectFit="cover" alt="shovel"/>
+                        <Image src="/images/tutorial/journal.png"  layout="fill" objectFit="cover" alt="Movel"/>
                     </div>
                     <div className={styles.tutorialItemInfo}>
                         <div className={styles.tutorialItemInfoHeader}>
@@ -120,7 +120,7 @@ function Tutorial({onClose}) {
                 <div className={`${styles.tutorialContainerPage} ${styles.column}`}>
 
                     <div className={`${styles.tutorialItemImage} ${styles.checkinImage}`}>
-                        <Image src="/images/tutorial/checkin.png" layout="fill" objectFit="cover" alt="shovel"/>
+                        <Image src="/images/tutorial/checkin.png" layout="fill" objectFit="cover" alt="Movel"/>
                     </div>
                     <div className={styles.tutorialItemInfo}>
                         <div className={styles.tutorialItemInfoHeader}>
@@ -138,7 +138,7 @@ function Tutorial({onClose}) {
                 <div className={`${styles.tutorialContainerPage} ${styles.column}`}>
 
                     <div className={`${styles.tutorialItemImage} ${styles.workgridImage}`}>
-                        <Image src="/images/tutorial/workgrid.png" layout="fill" objectFit="cover" alt="shovel"/>
+                        <Image src="/images/tutorial/workgrid.png" layout="fill" objectFit="cover" alt="Movel"/>
                     </div>
                     <div className={styles.tutorialItemInfo}>
                         <div className={styles.tutorialItemInfoHeader}>
@@ -155,7 +155,7 @@ function Tutorial({onClose}) {
                 <div className={`${styles.tutorialContainerPage} ${styles.column}`}>
 
                     <div className={`${styles.tutorialItemImage} ${styles.tabsImage}`}>
-                        <Image src="/images/tutorial/tabs.png" layout="fill" objectFit="cover" alt="shovel"/>
+                        <Image src="/images/tutorial/tabs.png" layout="fill" objectFit="cover" alt="Movel"/>
                     </div>
                     <div className={styles.tutorialItemInfo}>
                         <div className={styles.tutorialItemInfoHeader}>
@@ -172,7 +172,7 @@ function Tutorial({onClose}) {
                 <div className={styles.tutorialContainerPage}>
 
                     <div className={`${styles.tutorialItemImage} ${styles.collapseImage}`}>
-                        <Image src="/images/tutorial/collapse.png"  layout="fill" objectFit="cover" alt="shovel"/>
+                        <Image src="/images/tutorial/collapse.png"  layout="fill" objectFit="cover" alt="Movel"/>
                     </div>
                     <div className={styles.tutorialItemInfo}>
                         <div className={styles.tutorialItemInfoHeader}>
@@ -189,7 +189,7 @@ function Tutorial({onClose}) {
                 <div className={`${styles.tutorialContainerPage} ${styles.column}`}>
 
                     <div className={`${styles.tutorialItemImage} ${styles.optionsImage}`}>
-                        <Image src="/images/tutorial/options.png" layout="fill" objectFit="cover" alt="shovel"/>
+                        <Image src="/images/tutorial/options.png" layout="fill" objectFit="cover" alt="Movel"/>
                     </div>
                     <div className={styles.tutorialItemInfo}>
                         <div className={styles.tutorialItemInfoHeader}>

@@ -43,7 +43,7 @@ function DraggableTasks({tasks, activeTab, goal}) {
   async function handleDragEnd(event) {
     const {active, over} = event;
     
-    if (active.id !== over.id) {
+    if (over && active.id !== over.id) {
       
       const oldIndex = getTaskIndex(tasks, active.id);
       const newIndex = getTaskIndex(tasks, over.id);

@@ -5,37 +5,25 @@ const RedisStore = require('connect-redis')(session);
 const http = require('http');
 const { Server } = require('socket.io');
 
-const stripeLogin = require('./stripe_key.json');
-const stripe = require('stripe')(stripeLogin.key);
 
 const app = express();
 const httpServer = http.createServer(app);
-const redisClient = redis.createClient({ legacyMode: true });
-const port = 5000;
-
-const config = require('./config.json');
-const redisLogin = require('./redis_login.json');
+const port = 5001;
+const config = require('./runtime-config');
+const redisClient = config.redisUrl ? redis.createClient(config.redisUrl) : redis.createClient({
+  host: '127.0.0.1',
+  password: config.redisPassword || undefined,
+  connect_timeout: 5000
+});
+redisClient.on('error', error => console.error('Redis:', error.message));
 
 const sequelize = require('./database');
-
-let io;
-if(config.local) {
-  io = new Server(httpServer, {
-    cors: {
-      origin: '*'
-    }
-  });
-} else {
-  io = new Server(httpServer, {
-  	path:'/socket',
-    cors: {
-        origin: 'https://ovel.sh',
-        methods: ['GET','POST']
-    } 
-  });
-}
-
-redisClient.auth(redisLogin.password);
+const allowedOrigins = config.local ? ['http://localhost:3000', 'http://127.0.0.1:3000'] : [config.origin];
+const io = new Server(httpServer, {
+  path: config.local ? '/socket.io' : '/socket',
+  cors: { origin: allowedOrigins, credentials: true },
+  allowRequest: (req, callback) => callback(null, !req.headers.origin || allowedOrigins.includes(req.headers.origin))
+});
 
 const models = require('./models/models');
 
@@ -83,49 +71,32 @@ const leaveRoom = require('./controllers/roomControllers/leaveRoom');
 const archiveGoal = require('./controllers/roomControllers/archiveGoal');
 const unarchiveGoal = require('./controllers/roomControllers/unarchiveGoal');
 
-const createCheckoutSession = require('./controllers/createCheckoutSession');
-const handleWebhook = require('./controllers/handleWebhook');
 
 const { logUserRequest } = require('./featureTracking/collectFeatureTrackingData');
 const getFeatureTrackingData = require('./controllers/getFeatureTrackingData');
 
-sequelize.sync()
-  .then(() => {
-    console.log('Database synchronized');
-  })
-  .catch((error) => {
-    console.error('Error synchronizing database:', error);
-  });
-
-try {
-  sequelize.authenticate();
-  console.log('Connection has been established successfully.');
-} catch (error) {
-  console.error('Unable to connect to the database:', error);
-}
-
-app.use('/webhook', express.raw({ type: 'application/json' }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.set('trust proxy', 1);
-app.use(
-  session({
-    store: new RedisStore({ client: redisClient }),
-    secret: 'domoarigato',
-    resave: false,
-    name: 'shovel-session',
-    saveUninitialized: false,
-    cookie: {
-      secure: config.secureSession,
-      domain: config.local ? 'localhost' : 'ovel.sh',
-      path: '/',
-      httpOnly: true,
-      maxAge: 7 *24 * 60 * 60 * 1000
-    },
-  })
-);
-// Middleware
-app.use(express.json());
+app.disable('x-powered-by');
+if (!config.local) app.set('trust proxy', 'loopback');
+
+const sessionMiddleware = session({
+  store: new RedisStore({ client: redisClient }),
+  secret: config.sessionSecret,
+  resave: false,
+  name: config.local ? 'shovel-session' : '__Host-movel-session',
+  saveUninitialized: false,
+  cookie: {
+    secure: !config.local,
+    sameSite: 'lax',
+    path: '/',
+    httpOnly: true,
+    maxAge: 7 * 24 * 60 * 60 * 1000
+  }
+});
+
+app.use(sessionMiddleware);
+io.engine.use((req, res, next) => req._query.sid ? next() : sessionMiddleware(req, res, next));
 
 // Error handling
 app.use((err, req, res, next) => {
@@ -289,14 +260,6 @@ app.post('/unarchiveGoal', async (req, res) => {
   unarchiveGoal(req, res, models, io);
 });
 
-app.post('/createCheckoutSession', async (req, res) => {
-  createCheckoutSession(req, res, stripe, models, redisClient);
-});
-
-app.post('/webhook', express.raw({type: 'application/json'}), async (req, res) => {
-  handleWebhook(req, res, stripe, stripeLogin, models, redisClient);
-});
-
 app.get('/room', (req, res) => {
   room(req, res, models, redisClient);
 });
@@ -337,9 +300,32 @@ app.get('/getFeatureTrackingData', (req, res) => {
     getFeatureTrackingData(req, res, redisClient);
 });
 
-io.on('connection', handleConnection);
+io.use(handleConnection(models));
 
-// Start the server
-httpServer.listen(port, () => {
-  console.log(`Server is running on port ${port}`);
+app.get('/health', (req, res) => res.json({ app: 'Movel' }));
+
+async function start() {
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('Redis did not respond')), 8000);
+    redisClient.ping(error => {
+      clearTimeout(timer);
+      if (error) reject(error);
+      else resolve();
+    });
+  });
+  await sequelize.authenticate();
+  await sequelize.sync();
+
+  httpServer.on('error', error => {
+    console.error('API server:', error.message);
+    process.exit(1);
+  });
+  httpServer.listen(port, '127.0.0.1', () => {
+    console.log(`Movel API ready on port ${port}`);
+  });
+}
+
+start().catch(error => {
+  console.error('Unable to start Movel:', error);
+  process.exit(1);
 });

@@ -18,7 +18,7 @@ function Guest() {
         <div className={styles.guest}>
             <h2>Use as Guest</h2>
             <p>
-                <span><FaInfoCircle/></span>Guest mode doesn't require an account. You will be able to use shovel, 
+                <span><FaInfoCircle/></span>Guest mode doesn't require an account. You will be able to use Movel,
                 but the data for your room will be stored locally on your browser instead
                 of saved on the server. Guest rooms are limited to just you. Login or 
                 create an account to make online rooms that up to 4 other people can 

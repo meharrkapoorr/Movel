@@ -7,7 +7,7 @@ import { PiCaretCircleUpDownFill } from "react-icons/pi";
 import UserContext from '../../../contexts/UserContext';
 import RoomContext from '../../../contexts/RoomContext';
 
-function SortableGoal({id, activeTab, goalItem, onArchiveAttempt}) {
+function SortableGoal({id, activeTab, goalItem}) {
   let { userInfo } = useContext(UserContext);
   const { roomData } = useContext(RoomContext);
   const {
@@ -31,7 +31,7 @@ function SortableGoal({id, activeTab, goalItem, onArchiveAttempt}) {
           <PiCaretCircleUpDownFill />
         </div> : null
       }
-      <Goal activeTab={activeTab} goalItem={goalItem} onArchiveAttempt={onArchiveAttempt}/>
+      <Goal activeTab={activeTab} goalItem={goalItem}/>
     </div>
   );
 }

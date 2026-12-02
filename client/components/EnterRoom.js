@@ -1,6 +1,5 @@
 import styles from "../styles/room.module.scss";
 import {useState, useEffect} from 'react';
-import { GiDiamonds } from "react-icons/gi";
 import Link from 'next/link';
 import Router from 'next/router';
 
@@ -184,24 +183,6 @@ export default function EnterRoom({userInfo, setUserInfo}) {
                 <div className={styles.accountInfo}>
                 <div className={styles.accountName}>
                 logged in as {firstName + ' ' + lastName}
-                </div>
-                <div className={styles.accountTier}>
-                    {userInfo.tier === 2 ? (
-                        <div className={styles.premiumTier}>
-                            <GiDiamonds /> 
-                            Premium Account
-                            <GiDiamonds /> 
-                            <br/>
-                            <a href="https://billing.stripe.com/p/login/00g2aq2ZT7Jm4jm4gg" target="_blank">Manage Subscription</a>
-                        </div>
-                    ) : (
-                        <div className={styles.freeTier}>
-                            Free Account
-                            <Link href="/premium">
-                                Upgrade to Premium
-                            </Link>
-                        </div>
-                    )}
                 </div>
                 <div className={styles.emailStatus}>
                     {

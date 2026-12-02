@@ -8,7 +8,6 @@ import Image from 'next/image';
 import NavBar from '../components/NavBar';
 import { useEffect, useState } from 'react';
 import CustomThemePicker from '../components/room/CustomThemePicker';
-import { IoPersonCircleSharp } from "react-icons/io5";
 import { IoIosArrowDropdown } from "react-icons/io";
 
 const EnterButton = () => {
@@ -74,7 +73,7 @@ export default function Home() {
   return (
     <div>
       <Head>
-        <title>shovel - productivity tool with journal & todo list</title>
+        <title>Movel - productivity tool with journal & todo list</title>
         <link rel="icon" href="/favicon.ico" />                
       </Head>
       <NavBar />
@@ -141,58 +140,16 @@ export default function Home() {
             </div> : null
           }
 
-          <div className={styles.testimonials}>
-            <div className={styles.testimonialsContainer}>
-              <div className={styles.testimonialItem}>
-                <div className={styles.testimonialText}>
-                "As someone with ADHD, I LOVE that you can see everything at once."
-                </div>
-                <div className={styles.testimonialName}>
-                <IoPersonCircleSharp />
-                /u/Ecstatic-Report6131
-                </div>
-              </div>
-              <div className={styles.testimonialItem}>
-                <div className={styles.testimonialText}>
-                "Shovel is really good because it's simple, elegant and authentic -- you can tell someone is making it with love because they want to help people."
-                </div>
-                <div className={styles.testimonialName}>
-                <IoPersonCircleSharp />
-                Anonymous
-                </div>
-              </div>
-              <div className={styles.testimonialItem}>
-                <div className={styles.testimonialText}>
-                "I really enjoy using shovel as it makes my days so much more productive. It allows me to see exactly what I want to get done, what I've accomplished, and I can look back at past journals and refresh myself on what I've studied in past days. It helps me to organize task, thoughts, and makes me feel more accomplished!"
-                </div>
-                <div className={styles.testimonialName}>
-                <IoPersonCircleSharp />
-                Anonymous
-                </div>
-              </div>
-              <div className={styles.testimonialItem}>
-                <div className={styles.testimonialText}>
-                "I love that this can be used for teams, too. And it's SUPER simple, an uncluttered UI, no confusing 'pages' to sort through - the least amount of clicks for me to see everything."
-                </div>
-                <div className={styles.testimonialName}>
-                <IoPersonCircleSharp />
-                /u/Suspicious-Main4788
-                </div>
-              </div>
-  
-            </div>
-          </div>
-
           <div className={styles.sectionHeader}>
             <h2>FAQ</h2>
           </div>
 
-          <FAQSection question="What is Shovel?">
-            Shovel is a cutting-edge productivity app designed to enhance focus, boost efficiency, and achieve deep work. With its sleek, minimalist interface, Shovel aims to eliminate distractions by consolidating your tasks, notes, thoughts, and progress all in one view. Perfect for ADHD management, this productivity tool allows you to create or join a collaborative room with up to 5 people, enabling asynchronous teamwork. The daily check-in feature helps you build a productivity streak and ensures consistent task completion, making it an ideal study app for students and professionals alike.
+          <FAQSection question="What is Movel?">
+            Movel is a productivity app designed to enhance focus, boost efficiency, and achieve deep work. With its sleek, minimalist interface, Movel aims to eliminate distractions by consolidating your tasks, notes, thoughts, and progress all in one view. Perfect for ADHD management, this productivity tool allows you to create or join a collaborative room with up to 5 people, enabling asynchronous teamwork. The daily check-in feature helps you build a productivity streak and ensures consistent task completion, making it an ideal study app for students and professionals alike.
           </FAQSection>
 
-          <FAQSection question="How does Shovel help improve productivity?">
-            Shovel revolutionizes time management by unifying <span className={styles.infoBold}>past</span>, <span className={styles.infoBold}>present</span>, and <span className={styles.infoBold}>future</span> in a single space, allowing your mind to focus on the work at hand. Future-oriented goals and tasks, a work grid for tracking daily deep work hours, and a built-in journal for capturing ideas and progress notes all contribute to a distraction-free workflow. This comprehensive approach to productivity and efficiency helps manage ADHD symptoms, reduces productivity anxiety, and fosters a balanced work environment, whether you're using it on your iPhone, iPad, Android device, or Mac.
+          <FAQSection question="How does Movel help improve productivity?">
+            Movel helps with time management by unifying <span className={styles.infoBold}>past</span>, <span className={styles.infoBold}>present</span>, and <span className={styles.infoBold}>future</span> in a single space, allowing your mind to focus on the work at hand. Future-oriented goals and tasks, a work grid for tracking daily deep work hours, and a built-in journal for capturing ideas and progress notes all contribute to a distraction-free workflow. This comprehensive approach to productivity and efficiency helps manage ADHD symptoms, reduces productivity anxiety, and fosters a balanced work environment, whether you're using it on your iPhone, iPad, Android device, or Mac.
           </FAQSection>
 
           <FAQSection question="What is deep work and why is it crucial for productivity? ">
@@ -200,7 +157,7 @@ export default function Home() {
           </FAQSection>
 
           <FAQSection question="Why should you care about mastering deep work?">
-              In an era dominated by shallow work and multitasking, the capacity for deep work provides a <span className={styles.infoBold}>significant economic advantage</span>. It leads to meaningful results and innovations that are impossible to achieve through superficial efforts. Moreover, engaging in deep work can enhance overall well-being. As natural problem-solvers, humans thrive on challenges, and the flow state achieved during deep work sessions can be more fulfilling than mere relaxation. By using Shovel, you're not just organizing tasks – you're cultivating a productivity mindset that can transform your work and study habits, helping you achieve more without burnout.
+              In an era dominated by shallow work and multitasking, the capacity for deep work provides a <span className={styles.infoBold}>significant economic advantage</span>. It leads to meaningful results and innovations that are impossible to achieve through superficial efforts. Moreover, engaging in deep work can enhance overall well-being. As natural problem-solvers, humans thrive on challenges, and the flow state achieved during deep work sessions can be more fulfilling than mere relaxation. By using Movel, you're not just organizing tasks – you're cultivating a productivity mindset that can transform your work and study habits, helping you achieve more without burnout.
           </FAQSection>
 
           <div className={styles.screenshotsOuter}>
@@ -338,14 +295,14 @@ export default function Home() {
               <div className={styles.linkButton}>
                 <Link 
                   target="_blank"
-                  href="https://github.com/JamesAC42/shovel">
+                  href="https://github.com/meharrkapoorr/shovel">
                   Github <FaGithubAlt/>
                 </Link>
               </div>
               <div className={styles.linkButton}>
                 <Link
                   target="_blank"
-                  href="mailto:ovelsh.feedback@gmail.com">
+                  href="mailto:mehar.kapoorr@gmail.com">
                   Email <IoMail/>
                 </Link>
               </div>
@@ -358,7 +315,11 @@ export default function Home() {
 
         <div className={styles.footer}>
           <div>
-          shovel © 2024 ovel.sh
+            <div>Created by Mehar Singh Kapoor</div>
+            <small>
+              <Link href="/attribution">License and attribution</Link> ·{' '}
+              <Link href="/local-data">Browser data backup</Link>
+            </small>
           </div>
         </div>
 

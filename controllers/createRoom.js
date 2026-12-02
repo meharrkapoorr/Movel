@@ -6,8 +6,8 @@ const createRoom = async (req, res, models) => {
         return res.status(401).json({ success: false, message: 'User not logged in.' });
     }
 
-    const roomName = req.body.roomName;
-    if(!roomName || roomName.length > 50) {
+    const roomName = typeof req.body.roomName === "string" ? req.body.roomName.trim() : "";
+    if (!roomName || roomName.length > 50) {
         return res.status(400).json({ success: false, message: 'Room name is required.' });
     }
 
@@ -15,15 +15,22 @@ const createRoom = async (req, res, models) => {
         let user;
         user = await getUserFromUsername(models, req.session.user.username);
 
-        const rooms = await models.RoomUser.findAll({ where: { userId: user.id } });
-        if (rooms.length >= 5) {
+        if (!user) {
+            return res.status(401).json({ success: false, message: 'User not logged in.' });
+        }
+        const newRoom = await models.Room.sequelize.transaction(async transaction => {
+            await models.User.findByPk(user.id, { transaction, lock: transaction.LOCK.UPDATE });
+            const roomCount = await models.RoomUser.count({ where: { userId: user.id }, transaction });
+            if (roomCount >= 5) return null;
+            const room = await models.Room.create({ name: roomName }, { transaction });
+            await models.RoomUser.create({ room: room.id, userId: user.id }, { transaction });
+            return room;
+        });
+        if (!newRoom) {
             return res.status(400).json({ success: false, message: 'You are already in the max number of rooms.' });
         }
-
-        const newRoom = await models.Room.create({name: roomName});
         const roomId = newRoom.id;
-        await models.RoomUser.create({ room: roomId, userId: user.id });
-    
+
         return res.json({success:true, roomId});
 
     } catch (err) {
